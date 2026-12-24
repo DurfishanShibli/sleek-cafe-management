@@ -38,7 +38,7 @@ before(async () => {
   await db.exec(seed);
 });
 
-beforeEach(() => db.exec('truncate public.sessions'));
+beforeEach(() => db.exec('truncate public.sessions, public.stations;' + seed));
 after(() => db.close());
 
 async function as(role, claims, sql, params = []) {
@@ -168,4 +168,78 @@ test('a role in user_metadata does not make someone staff', async () => {
     'select * from public.sessions',
   );
   assert.equal(rows.length, 0);
+});
+
+const addStation = async (who, code, rate) =>
+  (await who('select * from public.add_station($1, $2)', [code, rate]))[0];
+const setRate = async (who, id, rate) =>
+  (await who('select * from public.set_station_rate($1, $2)', [id, rate]))[0];
+const station = async (code) =>
+  (await db.query('select * from public.stations where code = $1', [code])).rows[0];
+
+test('staff add a station with its own rate, and customers can play on it', async () => {
+  const added = await addStation(staff, ' ps5-05 ', 150);
+  assert.equal(added.code, 'PS5-05');
+  assert.equal(added.hourly_rate, 150);
+  assert.equal((await start(alice, 'PS5-05', 'Alice')).hourly_rate, 150);
+});
+
+test('rejects bad and duplicate station names and bad rates', async () => {
+  await assert.rejects(addStation(staff, 'ps5-01', 100), /STATION_EXISTS/);
+  for (const code of ['', '  ', null, 'PS5 05', '-1', 'X'.repeat(13), "A'B"]) {
+    await assert.rejects(addStation(staff, code, 100), /INVALID_STATION_CODE/);
+  }
+  const { id } = await station('PS5-01');
+  for (const rate of [-1, 100001, null]) {
+    await assert.rejects(addStation(staff, 'PS5-05', rate), /INVALID_RATE/);
+    await assert.rejects(setRate(staff, id, rate), /INVALID_RATE/);
+  }
+});
+
+test('each station has a separate rate', async () => {
+  await setRate(staff, (await station('PS5-01')).id, 120);
+  await setRate(staff, (await station('PS5-02')).id, 200);
+  assert.equal((await station('PS5-01')).hourly_rate, 120);
+  assert.equal((await station('PS5-02')).hourly_rate, 200);
+  assert.equal((await station('PS5-03')).hourly_rate, 0);
+});
+
+test('the rate is locked while someone is playing, for customers and walk-ins', async () => {
+  const { id } = await station('PS5-01');
+  await setRate(staff, id, 120);
+  for (const who of [alice, staff]) {
+    const session = await start(who, 'PS5-01', 'Player');
+    await assert.rejects(setRate(staff, id, 500), /RATE_LOCKED/);
+    assert.equal((await station('PS5-01')).hourly_rate, 120);
+    await end(staff, session.id);
+  }
+  assert.equal((await setRate(staff, id, 500)).hourly_rate, 500);
+});
+
+test('another station can still be changed while one is in use', async () => {
+  await start(alice, 'PS5-01', 'Alice');
+  assert.equal((await setRate(staff, (await station('PS5-02')).id, 90)).hourly_rate, 90);
+});
+
+test('a finished session keeps the rate it was played at', async () => {
+  const { id } = await station('PS5-01');
+  await setRate(staff, id, 120);
+  const session = await start(alice, 'PS5-01', 'Alice');
+  await end(alice, session.id);
+  await setRate(staff, id, 300);
+  const [row] = await alice('select hourly_rate from public.sessions where id = $1', [session.id]);
+  assert.equal(row.hourly_rate, 120);
+});
+
+test('customers cannot add stations or change rates', async () => {
+  const { id } = await station('PS5-01');
+  await assert.rejects(addStation(alice, 'PS5-05', 1), /NOT_STAFF/);
+  await assert.rejects(setRate(alice, id, 1), /NOT_STAFF/);
+  await assert.rejects(addStation(signedOut, 'PS5-05', 1), /permission denied/);
+  await assert.rejects(setRate(signedOut, id, 1), /permission denied/);
+  await assert.rejects(alice('update public.stations set hourly_rate = 1'), /permission denied/);
+});
+
+test('changing the rate of an unknown station fails', async () => {
+  await assert.rejects(setRate(staff, ALICE, 100), /STATION_NOT_FOUND/);
 });

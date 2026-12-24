@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 let channelCount = 0;
 
 /**
- * Calls onChange when the watched sessions change, and again after every reconnect to catch up on
- * anything missed. Watches one session by ID, 'all' of them, or none. Returns false while the
- * connection is down.
+ * Calls onChange when the watched data changes, and again after every reconnect to catch up on
+ * anything missed. Watches one session by ID, 'all' sessions and stations, or nothing. Returns
+ * false while the connection is down.
  */
 export function useLiveSessions(
   client: SupabaseClient,
@@ -37,12 +37,15 @@ export function useLiveSessions(
             ...(watch !== 'all' && { filter: `id=eq.${watch}` }),
           },
           onChange,
-        )
-        .subscribe((status) => {
-          if (stopped) return;
-          setConnected(status === 'SUBSCRIBED');
-          if (status === 'SUBSCRIBED') onChange();
-        });
+        );
+      if (watch === 'all') {
+        channel.on('postgres_changes', { event: '*', schema: 'public', table: 'stations' }, onChange);
+      }
+      channel.subscribe((status) => {
+        if (stopped) return;
+        setConnected(status === 'SUBSCRIBED');
+        if (status === 'SUBSCRIBED') onChange();
+      });
     }
 
     // Join as the signed-in user, because the access rules decide which changes are sent.

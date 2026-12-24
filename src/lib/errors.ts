@@ -4,6 +4,11 @@ const messages: Record<string, string> = {
   ALREADY_PLAYING: 'You already have a session running on another station. End it first.',
   INVALID_NICKNAME: 'Use a nickname of 1 to 24 characters.',
   SESSION_NOT_FOUND: "That session can't be found. It may belong to someone else.",
+  RATE_LOCKED: "Someone is playing on this station. You can change the rate when they finish.",
+  INVALID_RATE: 'Enter a rate from ₹0 to ₹1,00,000 per hour.',
+  STATION_EXISTS: 'There is already a station with that name.',
+  INVALID_STATION_CODE: 'Use up to 12 letters, numbers and dashes, like PS5-05.',
+  NOT_STAFF: 'Only staff can do that. Sign in again.',
   NOT_SIGNED_IN: 'Your sign-in has expired. Please try again.',
   'Invalid login credentials': "That email or password isn't right.",
 };

@@ -10,14 +10,18 @@ One app with two views, for a single café.
 
 **Play (customers)**
 - Enter a nickname and scan the station's QR code to start a session
-- See the station and elapsed time, and end the session
+- See the station, elapsed time and cost so far, and end the session
 - Return to the running timer after restarting the app
 
 **Manage (staff)**
-- See every station as Available or In use, with the player and elapsed time
-- Start a session for a walk-in, or end any active session
+- See every station as Available or In use, with the player, elapsed time and cost so far
+- Start a session for a walk-in, or end any active session and see the total
+- Add stations, and show or print the QR code for each one
+- Set a separate hourly rate for each station. The rate is locked while someone is playing on it
 
-Payments, pricing, reservations, SMS login and console control are not part of the first version.
+Rates are whole rupees per hour, charged by the second and rounded to the nearest rupee. A finished session keeps the rate it was played at.
+
+Taking payments, reservations, SMS login and console control are not part of the first version.
 
 ## Run it
 
@@ -57,7 +61,7 @@ You need the [Supabase CLI](https://supabase.com/docs/guides/local-development/c
 
 ## Station QR codes
 
-Open [qr-codes/print.html](qr-codes/print.html) in a browser and print it. To change the stations, edit [supabase/seed.sql](supabase/seed.sql), push it, then run `npm run qr`.
+To print the first four, open [qr-codes/print.html](qr-codes/print.html) in a browser. For stations added later, open the station's settings under **Manage** and choose **Print QR code**.
 
 ## Development
 

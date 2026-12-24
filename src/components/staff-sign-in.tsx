@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 import { signInStaff } from '@/hooks/use-staff-auth';
 import { messageFor } from '@/lib/errors';
-import { colors, space } from '@/theme';
-import { Button, ErrorText, Field } from './ui';
+import { Button, ErrorText, Field, Title } from './ui';
 
 export function StaffSignIn() {
   const [email, setEmail] = useState('');
@@ -24,10 +22,8 @@ export function StaffSignIn() {
   }
 
   return (
-    <View style={styles.form}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Staff sign-in
-      </Text>
+    <>
+      <Title>Staff sign-in</Title>
       <Field
         label="Email"
         value={email}
@@ -48,11 +44,6 @@ export function StaffSignIn() {
       />
       <ErrorText>{error}</ErrorText>
       <Button title="Sign in" onPress={submit} busy={busy} disabled={!email.trim() || !password} />
-    </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  form: { width: '100%', maxWidth: 420, alignSelf: 'center', gap: space.md },
-  title: { color: colors.text, fontSize: 28, fontWeight: '700' },
-});

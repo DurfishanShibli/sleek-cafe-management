@@ -4,7 +4,7 @@ import { ActivityIndicator, Linking, Modal, StyleSheet, Text, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { messageFor } from '@/lib/errors';
 import { colors, radius, space } from '@/theme';
-import { Button, ErrorText } from './ui';
+import { Button, ErrorText, Title } from './ui';
 
 type Props = { onCode: (code: string) => Promise<void>; onClose: () => void };
 
@@ -37,9 +37,7 @@ export function Scanner({ onCode, onClose }: Props) {
   return (
     <Modal animationType="slide" onRequestClose={onClose}>
       <View style={[styles.screen, { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.md }]}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Scan the station QR code
-        </Text>
+        <Title size={36}>Scan the station QR code</Title>
 
         <View style={styles.viewfinder}>
           {permission?.granted && (
@@ -52,7 +50,7 @@ export function Scanner({ onCode, onClose }: Props) {
           )}
           {busy && (
             <View style={styles.starting}>
-              <ActivityIndicator color={colors.free} size="large" />
+              <ActivityIndicator color={colors.action} size="large" />
               <Text style={styles.hint}>Starting your session…</Text>
             </View>
           )}
@@ -83,21 +81,20 @@ export function Scanner({ onCode, onClose }: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, gap: space.md, paddingHorizontal: space.lg, backgroundColor: colors.background },
-  title: { color: colors.text, fontSize: 22, fontWeight: '700' },
   viewfinder: {
     flex: 1,
     overflow: 'hidden',
     borderRadius: radius.md,
     borderWidth: 2,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.action,
+    backgroundColor: colors.panel,
   },
   starting: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.md,
-    backgroundColor: 'rgba(14, 18, 20, 0.85)',
+    backgroundColor: 'rgba(11, 27, 43, 0.88)',
   },
   hint: { color: colors.muted, fontSize: 16, lineHeight: 22 },
 });

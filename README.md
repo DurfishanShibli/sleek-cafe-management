@@ -2,7 +2,7 @@
 
 A mobile app for running PS5 stations at a gaming café. Players scan a QR code to start a timer, and staff can see and stop every session from their own device.
 
-**Status:** in development. The database is ready; the app screens are being added.
+**Status:** first version built. It still needs a live Supabase project and a test on two phones.
 
 ## The app
 

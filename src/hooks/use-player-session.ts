@@ -3,6 +3,7 @@ import { messageFor } from '@/lib/errors';
 import { endSession, fetchPlayerSession, type PlayerSession, startSession } from '@/lib/sessions';
 import { playClient } from '@/lib/supabase';
 import { useAppResume } from './use-app-resume';
+import { useLiveSessions } from './use-live-sessions';
 
 // Remembered so that a session ended by staff while the app was closed still shows its final time.
 const LAST_SESSION_KEY = 'play-last-session';
@@ -43,6 +44,7 @@ export function usePlayerSession() {
     void refresh();
   }, [refresh]);
   useAppResume(refresh);
+  useLiveSessions(playClient, session && !session.ended_at ? session.id : null, refresh);
 
   // Like refresh, but lets the caller show the error. Both actions are safe to repeat.
   async function reload() {

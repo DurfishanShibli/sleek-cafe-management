@@ -3,6 +3,7 @@ import { messageFor } from '@/lib/errors';
 import { fetchStations, type Station } from '@/lib/sessions';
 import { staffClient } from '@/lib/supabase';
 import { useAppResume } from './use-app-resume';
+import { useLiveSessions } from './use-live-sessions';
 
 export function useStations() {
   const [stations, setStations] = useState<Station[] | null>(null);
@@ -29,6 +30,7 @@ export function useStations() {
     void refresh();
   }, [refresh]);
   useAppResume(refresh);
+  const connected = useLiveSessions(staffClient, 'all', refresh);
 
-  return { stations, error, refresh };
+  return { stations, error, connected, refresh };
 }

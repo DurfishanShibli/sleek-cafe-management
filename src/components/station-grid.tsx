@@ -12,7 +12,7 @@ import { Button, Dialog, ErrorText, Field } from './ui';
 type Pending = { action: 'start' | 'end'; station: Station };
 
 export function StationGrid() {
-  const { stations, error, refresh } = useStations();
+  const { stations, error, connected, refresh } = useStations();
   const now = useNow();
   const { width } = useWindowDimensions();
   const [pending, setPending] = useState<Pending | null>(null);
@@ -66,6 +66,11 @@ export function StationGrid() {
         />
       </View>
 
+      {!connected && !error && (
+        <Text accessibilityRole="alert" style={styles.offline}>
+          Connection lost. Reconnecting…
+        </Text>
+      )}
       <ErrorText>{error}</ErrorText>
       {error && <Button title="Try again" variant="secondary" onPress={refresh} />}
       {!stations && !error && <ActivityIndicator color={colors.free} style={styles.loading} />}
@@ -123,6 +128,7 @@ const styles = StyleSheet.create({
   heading: { flex: 1 },
   title: { color: colors.text, fontSize: 28, fontWeight: '700' },
   summary: { color: colors.muted, fontSize: 15, lineHeight: 21 },
+  offline: { color: colors.busy, fontSize: 15, paddingHorizontal: space.sm },
   loading: { marginTop: space.xl },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
 });

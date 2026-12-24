@@ -1,0 +1,22 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Only settings this app depends on are listed. `supabase config push` leaves the rest unchanged.
+  "project_id": "sleek-cafe-management",
+
+  "db": {
+    "major_version": 17,
+    "seed": {
+      "enabled": true,
+      "sql_paths": ["./seed.sql"]
+    }
+  },
+
+  "auth": {
+    // Customers play without an account.
+    "enable_anonymous_sign_ins": true,
+    "rate_limit": {
+      // Per hour and per IP address. Everyone on the café Wi-Fi shares one address.
+      "anonymous_users": 300
+    }
+  }
+}
